@@ -8,7 +8,9 @@ from app.security import hash_password
 from app.routers import auth, users, jobs, applications, recommendations, ai, resume
 
 # Create tables
-Base.metadata.create_all(bind=engine)
+@app.on_event("startup")
+def startup():
+    Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Job Recommendation Engine API")
 
