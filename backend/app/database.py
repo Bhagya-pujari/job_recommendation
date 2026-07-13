@@ -1,11 +1,15 @@
-# pyrefly: ignore [missing-import]
+import os
 from sqlalchemy import create_engine
-# pyrefly: ignore [missing-import]
-from sqlalchemy.ext.declarative import declarative_base
-# pyrefly: ignore [missing-import]
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.ext.declarative import declarative_base
 
-DATABASE_URL = "postgresql://postgres:chaithanya@localhost:5432/job_rec_db"
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL is missing")
+
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 engine = create_engine(
     DATABASE_URL,
@@ -13,7 +17,12 @@ engine = create_engine(
     max_overflow=20,
     pool_recycle=1800
 )
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
 
 Base = declarative_base()
 
